@@ -3,7 +3,7 @@
 Scripts PowerShell de preparação pós-formatação do Windows 10/11.
 **Padrão: somente análise.** Nada muda sem avaliação, backup e confirmação.
 
-> Versão 0.1.0-rc1 — ainda **não validada em Windows real**. Use primeiro em VM/laboratório.
+> Versão 0.1.0 — autoteste aprovado no Windows 10 LTSC; ciclo real aplicar/reverter ainda só em VM/laboratório.
 
 Início rápido (PowerShell, nesta pasta):
 

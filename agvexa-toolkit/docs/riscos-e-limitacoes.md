@@ -1,10 +1,10 @@
 # Riscos e limitações
 
-## 1. Limitações conhecidas (0.1.0-rc1)
+## 1. Limitações conhecidas (0.1.0)
 
 | # | Limitação | Impacto | Mitigação |
 |---|---|---|---|
-| L1 | Nenhum teste de boot real (VM ou físico) foi executado | não se sabe ainda se o tema/menu renderizam como planejado | plano em `plano-de-testes-boot.md`; homologação acompanhada |
+| L1 | Boot real aprovado só em 2 equipamentos (BIOS legado e um notebook recente); UEFI/Secure Boot sem registro | outros firmwares podem se comportar diferente | plano em `plano-de-testes-boot.md`; tema leve (F5) como alternativa |
 | L2 | Documentação web do Ventoy inacessível no ambiente de desenvolvimento | confirmação feita no código-fonte 1.1.18 (implementação real); comportamento de versões futuras pode mudar | validar com `F5 > verificar plugin` no boot; reconferir ao atualizar o Ventoy |
 | L3 | Pré-visualizações do tema são **aproximadas** (Pillow) | posição/fonte reais podem diferir um pouco | ajustar após VM-1/HW |
 | L4 | Fonte do menu é a bitmap padrão do Ventoy (16 px) | texto pequeno em telas grandes | gfxmode 1024×768; fontes `.pf2` próprias exigem `grub-mkfont` (não instalado) |

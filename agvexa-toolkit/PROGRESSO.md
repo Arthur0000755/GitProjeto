@@ -2,7 +2,7 @@
 
 Arquivo para retomar o desenvolvimento em outra conversa. Atualize a cada fase.
 
-## Estado em 2026-10-14 — versão 0.1.0-rc1
+## Estado em 2026-11-29 — versão 0.1.0 (homologada)
 
 | Fase | Situação |
 |---|---|
@@ -56,6 +56,7 @@ Arquivo para retomar o desenvolvimento em outra conversa. Atualize a cada fase.
 - 2026-10-15 — logomarca oficial integrada ao tema do boot, papéis de parede e relatório do Optimizer.
 - 2026-10-21 — guia `docs/uso-no-windows.md` (estação Windows 10 Enterprise LTSC: Ventoy2Disk.exe, cópia, conferência, autoteste do Optimizer).
 - 2026-10-15 — decisão de discos: 320 GB = toolkit; 1 TB = arquivo criptografado da empresa com backups de clientes.
+- 2026-11-29 — versão 0.1.0 fechada (sai o "rc1").
 - 2026-10-29 — boot aprovado também num notebook recente (widescreen); proprietário relata o toolkit funcionando por completo. Pastas de categoria da ISO ganharam LEIA-ME (sumiam em ZIP/cópia).
 - 2026-10-26 — 1º boot real (notebook STI 1414, BIOS legado, Ventoy 1.1.17): tema principal abortava (`unaligned pointer`); causa: posições decimais no tema; corrigido e retestado: menu AG Vexa, F5 e F6 aprovados.
 - 2026-10-23 — 1º autoteste do Optimizer em Windows real (LTSC build 17763): 36 ok / 8 falhas; causas corrigidas e reexecução aprovada (38 ok / 0 falhas).

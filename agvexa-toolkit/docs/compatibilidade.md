@@ -4,14 +4,14 @@
 se comportam de formas diferentes. Este documento diz o que é esperado, o
 que foi efetivamente testado e o que fazer quando algo não funciona.
 
-## 1. Estado atual dos testes (0.1.0-rc1)
+## 1. Estado atual dos testes (0.1.0)
 
 | Cenário | Situação |
 |---|---|
-| UEFI x86_64 | **Não testado** (dependente de hardware físico / VM) |
-| BIOS legado | **Não testado** |
+| UEFI x86_64 | **Provável, não confirmado** — notebook recente aprovado sem registro do modo de boot |
+| BIOS legado | **Aprovado** — notebook STI 1414 (menu, F5, F6) |
 | Secure Boot | **Não testado** |
-| Resoluções diferentes | **Não testado** em GRUB real; layout em percentuais; prévia aproximada em `docs/previews/` |
+| Resoluções diferentes | **Aprovado** em 2 telas (notebook antigo e notebook widescreen recente), com o modo 1024×768 do tema |
 | Pouca memória RAM | **Não testado** |
 | HD × SSD × NVMe (como alvo das ferramentas) | **Não testado** |
 | Configuração (JSON/tema/F6) | Testado e aprovado por validação estática (ver `relatorio-de-validacao.md`) |

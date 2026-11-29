@@ -14,7 +14,7 @@
 Set-StrictMode -Version 2.0
 
 $script:AGVRoot = Split-Path -Parent $PSScriptRoot
-$script:AGVVersion = '0.1.0-rc1'
+$script:AGVVersion = '0.1.0'
 $script:AGVProfiles = @('Conservador', 'Desempenho', 'Personalizado')
 
 # ------------------------------------------------------------------ básicos

@@ -7,9 +7,9 @@ baseada no **Ventoy**, com identidade visual AG Vexa (tema escuro), catálogo
 de ferramentas verificadas, scripts de preparação seguros, manual do técnico
 em português e o módulo **AG Vexa Windows Optimizer** para pós-formatação.
 
-> **Versão 0.1.0-rc1 — candidata para homologação.** Testes de boot em
-> VM/hardware e do Optimizer em Windows ainda **não foram executados**.
-> A instalação no HD (Fase F) depende de autorização do proprietário.
+> **Versão 0.1.0** — boot aprovado em BIOS legado e num notebook recente;
+> Windows Optimizer aprovado (autoteste) no Windows 10 LTSC. ISOs oficiais do
+> catálogo ainda não testadas uma a uma (objetivo da 1.0).
 > Ver [`docs/relatorio-de-validacao.md`](docs/relatorio-de-validacao.md).
 
 ![Pré-visualização aproximada do menu](docs/previews/preview-agvexa.png)

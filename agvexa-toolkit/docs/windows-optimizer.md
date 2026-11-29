@@ -4,10 +4,10 @@ Módulo do AG Vexa Toolkit para **preparação pós-formatação** e otimizaçã
 **segura e reversível** do Windows 10/11. Fica no HD em
 `AGVexa/windows-optimizer/` e roda no Windows do cliente, sem instalar nada.
 
-> **Situação desta versão (0.1.0-rc1): NÃO validado em Windows real.**
-> Os scripts passaram por verificações estáticas no Linux (ver
-> `relatorio-de-validacao.md`). Antes de usar em clientes, execute o plano
-> de testes da seção 9 numa VM ou computador de laboratório.
+> **Situação desta versão (0.1.0):** autoteste aprovado no Windows 10 Enterprise
+> LTSC (build 17763), como administrador e como usuário comum (ver
+> `relatorio-de-validacao.md`). O ciclo real aplicar/reverter (`-CicloReal`) e os
+> testes W‑1 a W‑13 ainda devem ser feitos numa VM antes do uso em clientes.
 
 ## 1. O que ele faz e o que NUNCA faz
 
