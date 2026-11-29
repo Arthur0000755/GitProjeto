@@ -1,4 +1,4 @@
-# Relatório de segurança — AG Vexa Toolkit 0.1.0-rc1
+# Relatório de segurança — AG Vexa Toolkit 0.1.0
 
 Data: 2026-10-14
 

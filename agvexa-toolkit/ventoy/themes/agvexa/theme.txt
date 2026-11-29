@@ -83,6 +83,6 @@ terminal-box: "terminal_box_*.png"
   top = 95%
   width = 34%
   height = 20
-  + label { text = "Toolkit 0.1.0-rc1  |  Ventoy " color = "#94A3B8" align = "left" }
+  + label { text = "Toolkit 0.1.0  |  Ventoy " color = "#94A3B8" align = "left" }
   + label { text = "@@VENTOY_VERSION" color = "#94A3B8" align = "left" }
 }

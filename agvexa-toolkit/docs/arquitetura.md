@@ -1,6 +1,6 @@
 # Arquitetura do AG Vexa Toolkit
 
-Versão do documento: 0.1.0-rc1 · Base de referência: **Ventoy 1.1.18**
+Versão do documento: 0.1.0 · Base de referência: **Ventoy 1.1.18**
 
 ## 1. Visão geral
 

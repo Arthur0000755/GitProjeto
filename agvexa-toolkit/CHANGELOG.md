@@ -4,6 +4,14 @@ Formato baseado em "Keep a Changelog". Versões seguem SemVer.
 
 ## [Não lançado]
 
+## [0.1.0] — 2026-11-29 — homologada
+
+Primeira versão homologada em equipamento real: boot aprovado em BIOS legado (notebook
+STI 1414) e num notebook recente widescreen; Windows Optimizer aprovado no autoteste
+(Windows 10 Enterprise LTSC, administrador e usuário comum); verificador da cópia aprovado.
+Pendente para a 1.0: ISOs oficiais do catálogo testadas uma a uma, UEFI/Secure Boot registrados
+e o ciclo real aplicar/reverter do Optimizer em VM.
+
 ### Corrigido
 - Pastas de categoria em `ISO/` sumiam ao compactar/copiar o staging (estavam vazias). Cada
   categoria agora tem um `LEIA-ME.txt` (o Ventoy ignora `.txt`; a categoria só aparece no menu

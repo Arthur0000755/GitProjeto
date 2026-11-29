@@ -1,4 +1,4 @@
-# Relatório de validação — AG Vexa Toolkit 0.1.0-rc1
+# Relatório de validação — AG Vexa Toolkit 0.1.0
 
 Data: 2026-10-14 · Ambiente: contêiner Linux de desenvolvimento (Ubuntu 24.04.5,
 Python 3.13, Pillow e PyYAML disponíveis; **sem** QEMU, OVMF, pwsh, shellcheck, rsync).

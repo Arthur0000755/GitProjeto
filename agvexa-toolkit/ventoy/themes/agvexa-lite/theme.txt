@@ -66,6 +66,6 @@ message-color: "#E2E8F0"
   top = 95%
   width = 60%
   height = 20
-  + label { text = "Toolkit 0.1.0-rc1  |  Ventoy " color = "#94A3B8" align = "left" }
+  + label { text = "Toolkit 0.1.0  |  Ventoy " color = "#94A3B8" align = "left" }
   + label { text = "@@VENTOY_VERSION" color = "#94A3B8" align = "left" }
 }
