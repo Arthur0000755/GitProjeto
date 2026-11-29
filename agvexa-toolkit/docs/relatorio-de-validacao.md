@@ -46,11 +46,12 @@ Testes unitários:
 | Cenário | Resultado |
 |---|---|
 | Renderização real do tema no GRUB/Ventoy | **Testado e aprovado** (2026-10-26, BIOS legado, notebook STI 1414, Ventoy 1.1.17, após a correção): logo, painéis "Como usar"/"Antes de qualquer reparo", atalhos em português e rodapé "Toolkit 0.1.0-rc1 \| Ventoy 1.1.17" |
-| UEFI x86_64 | **Não testado** / Dependente de hardware físico |
+| Notebook recente, tela widescreen (2026-10-29; modelo, modo UEFI e Secure Boot não registrados) | **Aprovado, segundo o proprietário**: menu AG Vexa nítido e "toolkit funcionando por completo" após organizar as ISOs nas pastas de categoria |
+| UEFI x86_64 | **Provável no teste acima, não confirmado** — registrar marca/modelo e o modo de boot no próximo teste |
 | BIOS legado — notebook STI 1414, Ventoy 1.1.17 e 1.1.18 (2026-10-26) | **Falhou** com o tema principal: `unaligned pointer 0x15e33 / Aborted`. Ventoy sem `ventoy.json` e tema leve: menu aparece. Causa encontrada por eliminação (ver abaixo); corrigido e **retestado: aprovado** — menu AG Vexa, F5 e F6 funcionando |
 | Secure Boot | **Não testado** / Dependente de hardware físico |
 | Resoluções, pouca RAM, HD/SSD/NVMe | **Não testado** / Dependente de hardware físico |
-| Boot de cada ferramenta pelo Ventoy | **Não testado** — no teste só havia uma ISO de teste (MemTest86 4.3.7, PassMark); o boot dela não foi registrado |
+| Boot de cada ferramenta pelo Ventoy | **Parcial** — ISOs de teste (MemTest86 4.3.7 da PassMark e um instalador do Windows 11) listadas no menu; o proprietário relata funcionamento completo, sem registro por ferramenta. As ISOs oficiais do catálogo ainda não foram baixadas |
 
 **Primeiro boot real — diagnóstico do `unaligned pointer`**
 
