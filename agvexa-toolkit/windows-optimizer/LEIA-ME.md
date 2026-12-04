@@ -19,6 +19,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\AGVexa-Optimizer.ps1
 | `Invoke-AGVexaOptimization.ps1` | aplicação dos ajustes aprovados (`-Aplicar`, `-WhatIf`) |
 | `Restore-AGVexaSettings.ps1` | reversão a partir do backup da sessão |
 | `New-AGVexaReport.ps1` | relatório técnico local (HTML/Markdown) |
+| `Invoke-AGVexaHealthCheck.ps1` | saúde do sistema: chkdsk /scan, DISM e SFC, com confirmação (`-SomenteLeitura`, `-WhatIf`) |
+| `Measure-AGVexaPerformance.ps1` | medição de desempenho antes/depois (somente leitura) |
 | `lib/AGVexa.Common.psm1` | funções comuns (sessão, backup, ajustes) |
 | `profiles/ajustes.json` | catálogo de ajustes e perfis |
 | `assets/agvexa-logo.png` | logomarca usada no relatório HTML |

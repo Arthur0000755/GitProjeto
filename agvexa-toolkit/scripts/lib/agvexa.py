@@ -944,6 +944,7 @@ REQUIRED_PATHS = [
     "scripts/prepare-staging.sh", "scripts/test-boot.sh",
     "templates/relatorios",
     "windows-optimizer/AGVexa-Optimizer.ps1",
+    "windows-optimizer/Invoke-AGVexaHealthCheck.ps1", "windows-optimizer/Measure-AGVexaPerformance.ps1",
 ]
 
 

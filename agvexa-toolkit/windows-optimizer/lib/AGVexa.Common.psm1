@@ -514,4 +514,157 @@ function Restore-AGVexaAdjustment {
     }
 }
 
+# ------------------------------------------------------------------ diagnóstico ampliado, saúde e medição (funções puras)
+
+function Get-AGVexaDeviceProblemText {
+    <# Texto em português para o código de problema do Gerenciador de Dispositivos (ConfigManagerErrorCode). #>
+    param([int]$Code)
+    $map = @{
+        1  = 'configuração incorreta'
+        3  = 'driver corrompido ou memória insuficiente'
+        10 = 'o dispositivo não pode ser iniciado'
+        12 = 'recursos insuficientes (conflito)'
+        14 = 'precisa reiniciar o computador'
+        18 = 'reinstalar o driver'
+        19 = 'configuração do registro danificada'
+        21 = 'o Windows está removendo o dispositivo'
+        22 = 'desativado (pelo usuário ou por um técnico)'
+        24 = 'ausente ou não funcionando corretamente'
+        28 = 'driver não instalado'
+        29 = 'desativado pelo firmware'
+        31 = 'não funciona corretamente (driver não carregou)'
+        32 = 'serviço do driver desativado'
+        37 = 'falha ao inicializar o driver'
+        39 = 'driver ausente ou corrompido'
+        43 = 'o Windows parou o dispositivo após relatar problemas'
+        45 = 'dispositivo desconectado'
+        48 = 'driver bloqueado por incompatibilidade'
+        52 = 'assinatura digital do driver não verificada'
+    }
+    if ($map.ContainsKey($Code)) { '{0} (código {1})' -f $map[$Code], $Code }
+    else { 'problema não identificado (código {0})' -f $Code }
+}
+
+function Get-AGVexaBatteryHealth {
+    <# Saúde da bateria em % (capacidade atual / capacidade de projeto). $null quando os dados não servem. #>
+    param($Designed, $FullCharge)
+    if ($null -eq $Designed -or $null -eq $FullCharge) { return $null }
+    $d = [double]$Designed; $f = [double]$FullCharge
+    if ($d -le 0 -or $f -le 0) { return $null }
+    [int][math]::Round(100 * $f / $d, 0)
+}
+
+function ConvertFrom-AGVexaSfcOutput {
+    <#
+    .SYNOPSIS
+        Interpreta a saída do sfc /scannow (português ou inglês).
+        Texto não reconhecido vira VER_LOG, nunca sucesso.
+    #>
+    param([string]$Text)
+    $t = ([string]$Text) -replace "`0", ''
+    if ($t -match 'did not find any integrity violations|n.{1,2}o encontrou nenhuma viola') { return 'SEM_PROBLEMAS' }
+    if ($t -match 'successfully repaired|arquivos corrompidos e os reparou') { return 'REPARADO' }
+    if ($t -match 'unable to fix|n.{1,2}o p.{1,2}de corrigir') { return 'NAO_REPARADO' }
+    if ($t -match 'could not perform the requested operation|n.{1,2}o p.{1,2}de executar a opera') { return 'NAO_CONCLUIDO' }
+    'VER_LOG'
+}
+
+function ConvertFrom-AGVexaDismOutput {
+    <#
+    .SYNOPSIS
+        Interpreta a saída do DISM /ScanHealth ou /RestoreHealth (português ou inglês).
+        Texto não reconhecido vira VER_LOG (ou FALHOU com código de saída diferente de 0).
+    #>
+    param([string]$Text, [int]$ExitCode = 0)
+    $t = [string]$Text
+    if ($t -match 'No component store corruption detected|Nenhum dano ao reposit') { return 'SEM_PROBLEMAS' }
+    if ($t -match 'cannot be repaired|not repairable|source files could not be found|n.{1,2}o pode ser reparado|arquivos de origem') { return 'NAO_REPARAVEL' }
+    if ($t -match 'component store is repairable|pode ser reparado') { return 'REPARAVEL' }
+    if ($t -match 'restore operation completed successfully|restaura.{1,4}o foi conclu') { return 'REPARADO' }
+    if ($ExitCode -ne 0) { return 'FALHOU' }
+    'VER_LOG'
+}
+
+function Get-AGVexaChkdskResult {
+    <# Resultado do chkdsk /scan pelo código de saída documentado. #>
+    param([int]$ExitCode)
+    switch ($ExitCode) {
+        0 { 'SEM_PROBLEMAS' }
+        1 { 'PROBLEMAS_CORRIGIDOS' }
+        2 { 'SEM_PROBLEMAS' }
+        3 { 'PROBLEMAS_ENCONTRADOS' }
+        default { 'VER_LOG' }
+    }
+}
+
+function Get-AGVexaHealthResultText {
+    <# Texto em português para os resultados da saúde do sistema. #>
+    param([string]$Result)
+    $map = @{
+        SEM_PROBLEMAS         = 'sem problemas'
+        REPARADO              = 'problemas encontrados e reparados'
+        PROBLEMAS_CORRIGIDOS  = 'problemas encontrados e corrigidos'
+        PROBLEMAS_ENCONTRADOS = 'problemas encontrados e NÃO reparados (ver recomendação)'
+        REPARAVEL             = 'dano encontrado, reparável'
+        NAO_REPARAVEL         = 'dano encontrado, NÃO reparável automaticamente'
+        NAO_REPARADO          = 'arquivos corrompidos que NÃO puderam ser reparados'
+        NAO_CONCLUIDO         = 'não concluído'
+        VER_LOG               = 'resultado não reconhecido - conferir o log'
+        FALHOU                = 'falhou - conferir o log'
+        PULADO                = 'não executado (o técnico optou por pular)'
+        NAO_NECESSARIO        = 'não necessário'
+        SOMENTE_LEITURA       = 'não executado (modo somente leitura)'
+        WHATIF                = 'simulação (nada executado)'
+        NAO_EXECUTADO         = 'não executado'
+    }
+    if ($map.ContainsKey($Result)) { $map[$Result] } else { $Result }
+}
+
+function Get-AGVexaMedian {
+    param([double[]]$Values)
+    if ($null -eq $Values -or $Values.Count -eq 0) { return $null }
+    $v = @($Values | Sort-Object)
+    $m = [int][math]::Floor($v.Count / 2)
+    if ($v.Count % 2) { $v[$m] } else { ($v[$m - 1] + $v[$m]) / 2 }
+}
+
+function Get-AGVexaMeasurementRoot {
+    param([string]$Root = (Get-AGVexaDataRoot))
+    Join-Path $Root 'medicoes'
+}
+
+function Get-AGVexaLatestMeasurements {
+    <# Última medição "antes" e a última "depois" feita depois dela. #>
+    param([string]$Folder = (Get-AGVexaMeasurementRoot))
+    $r = [ordered]@{ antes = $null; depois = $null }
+    if (-not (Test-Path -LiteralPath $Folder)) { return [pscustomobject]$r }
+    $files = @(Get-ChildItem -LiteralPath $Folder -Filter '*.json' -File | Sort-Object Name)
+    $antes = @($files | Where-Object { $_.Name -like '*-antes.json' }) | Select-Object -Last 1
+    if ($antes) {
+        $r.antes = Read-AGVexaJson -Path $antes.FullName
+        $depois = @($files | Where-Object { $_.Name -like '*-depois.json' -and $_.Name -gt $antes.Name }) | Select-Object -Last 1
+        if ($depois) { $r.depois = Read-AGVexaJson -Path $depois.FullName }
+    }
+    [pscustomobject]$r
+}
+
+function Compare-AGVexaMeasurement {
+    <# Compara duas medições. Diferença negativa = menos tempo/uso (melhora). #>
+    param([Parameter(Mandatory)]$Antes, [Parameter(Mandatory)]$Depois)
+    $fields = @(
+        @('inicializacaoSeg', 'Tempo de inicialização (s)'),
+        @('cpuMediaPct', 'CPU em repouso (%)'),
+        @('memoriaUsoPct', 'Memória em uso (%)'),
+        @('processos', 'Processos em execução'),
+        @('inicializacaoItens', 'Programas ativos na inicialização')
+    )
+    foreach ($f in $fields) {
+        $a = Get-AGVexaField $Antes $f[0]
+        $d = Get-AGVexaField $Depois $f[0]
+        $diff = $null
+        if ($null -ne $a -and $null -ne $d) { $diff = [math]::Round([double]$d - [double]$a, 1) }
+        [pscustomobject]@{ Campo = $f[0]; Rotulo = $f[1]; Antes = $a; Depois = $d; Diferenca = $diff }
+    }
+}
+
 Export-ModuleMember -Function *-AGVexa*
