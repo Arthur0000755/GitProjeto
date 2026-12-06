@@ -937,6 +937,7 @@ REQUIRED_PATHS = [
     "ventoy/themes/agvexa/theme.txt", "ventoy/themes/agvexa-lite/theme.txt",
     "catalog/categorias.json", "catalog/ferramentas.yaml", "catalog/isos-manifest.example.json",
     "media-layout/LEIA-ME.txt", "media-layout/AGVexa/.ventoyignore", "media-layout/VERIFICAR-COPIA.cmd",
+    "media-layout/ABRIR-OPTIMIZER.cmd",
     "media-layout/AGVexa/Verificar-Copia.ps1", "extras/LEIA-ME.md",
     "media-layout/DRIVERS/LEIA-ME.txt", "media-layout/INSTALADORES/LEIA-ME.txt",
     "media-layout/FERRAMENTAS/LEIA-ME.txt", "media-layout/BIOS_FIRMWARE/LEIA-ME.txt",

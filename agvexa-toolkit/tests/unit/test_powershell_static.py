@@ -258,6 +258,16 @@ class PowerShellStaticTests(unittest.TestCase):
         self.assertIn(b"AGVexa\\Verificar-Copia.ps1", raw)
         self.assertIn(b"-ExecutionPolicy Bypass", raw)
 
+    def test_optimizer_launcher(self):
+        raw = open(os.path.join(ROOT, "media-layout", "ABRIR-OPTIMIZER.cmd"), "rb").read()
+        self.assertIn(b"\r\n", raw)
+        text = raw.decode("ascii")   # cmd.exe lê na página de código do console: só ASCII
+        self.assertIn('-ExecutionPolicy Bypass -File ".\\AGVexa-Optimizer.ps1"', text)
+        self.assertIn('cd /d "%~dp0AGVexa\\windows-optimizer"', text)
+        self.assertIn("-Verb RunAs", text)
+        self.assertIn("--elevado", text)        # evita pedir elevação em laço
+        self.assertNotIn("Set-ExecutionPolicy", text)
+
     def test_strip_code_helper(self):
         self.assertEqual(strip_code("a # {\n'{'\"$(x)}\"<# ( #>"), "a \n''''")
 

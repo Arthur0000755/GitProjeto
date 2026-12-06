@@ -26,6 +26,12 @@ execução de forma permanente; promete ganhos de FPS/RAM/velocidade.
 
 ## 2. Como iniciar
 
+**Mais simples:** na raiz do HD, dê duplo clique em **`ABRIR-OPTIMIZER.cmd`**. Ele pede a
+permissão de administrador (clique em **Sim**) e abre o menu. Se a permissão for negada,
+abre mesmo assim, com menos informações. Antes, entre na conta que o cliente vai usar.
+
+Pelo PowerShell (alternativa):
+
 1. Faça login **na conta que o cliente vai usar** (os ajustes visuais valem por usuário).
 2. Abra o PowerShell (para ler BitLocker/Secure Boot/TPM: "Executar como administrador").
 3. Execute (a política *Bypass* vale **só para este processo**):
