@@ -13,7 +13,8 @@ from tests.unit.helpers import ROOT
 
 WO = os.path.join(ROOT, "windows-optimizer")
 SCRIPTS = ["AGVexa-Optimizer.ps1", "Get-AGVexaSystemInfo.ps1", "Test-AGVexaOptimization.ps1",
-           "Invoke-AGVexaOptimization.ps1", "Restore-AGVexaSettings.ps1", "New-AGVexaReport.ps1"]
+           "Invoke-AGVexaOptimization.ps1", "Restore-AGVexaSettings.ps1", "New-AGVexaReport.ps1",
+           "Invoke-AGVexaHealthCheck.ps1", "Measure-AGVexaPerformance.ps1"]
 
 
 # Aliases padrão do Windows PowerShell 5.1 (Get-Alias numa instalação limpa).
@@ -125,7 +126,7 @@ class PowerShellStaticTests(unittest.TestCase):
             self.assertIn("Set-StrictMode -Version 2.0", text, s)
 
     def test_changing_scripts_support_whatif(self):
-        for s in ("Invoke-AGVexaOptimization.ps1", "Restore-AGVexaSettings.ps1"):
+        for s in ("Invoke-AGVexaOptimization.ps1", "Restore-AGVexaSettings.ps1", "Invoke-AGVexaHealthCheck.ps1"):
             text = open(os.path.join(WO, s), encoding="utf-8-sig").read()
             self.assertIn("SupportsShouldProcess = $true", text, s)
             self.assertIn("$PSCmdlet.ShouldProcess", text, s)
@@ -192,8 +193,27 @@ class PowerShellStaticTests(unittest.TestCase):
         text = open(os.path.join(WO, "AGVexa-Optimizer.ps1"), encoding="utf-8-sig").read()
         for opt in ("Diagnóstico do computador", "Otimização conservadora", "Otimização de desempenho",
                     "Personalizar ajustes", "Programas de inicialização", "Relatório técnico",
-                    "Desfazer alterações", "Sair"):
+                    "Desfazer alterações", "Saúde do sistema", "Medir desempenho", "Sair"):
             self.assertIn(opt, text)
+
+    def test_health_check_is_guarded(self):
+        text = open(os.path.join(WO, "Invoke-AGVexaHealthCheck.ps1"), encoding="utf-8-sig").read()
+        # chkdsk somente com /scan (online, sem reparo); nunca /f, /r, /x, /spotfix ou /offlinescanandfix
+        self.assertRegex(text, r"chkdsk\.exe'\s+-Arguments\s+@\(\$drive,\s*'/scan'\)")
+        self.assertIsNone(re.search(r"(?i)'/(f|r|x|b|spotfix|offlinescanandfix)'", text))
+        # cada ferramenta só roda depois de ShouldProcess e de confirmação explícita
+        self.assertEqual(text.count("Invoke-AGVexaExternalTool -Exe"), 4)
+        self.assertGreaterEqual(text.count("$PSCmdlet.ShouldProcess("), 5)
+        self.assertGreaterEqual(text.count("Read-AGVexaConfirmation -Prompt"), 4)
+        self.assertIn("-Word 'REPARAR'", text)          # reparo da imagem exige palavra digitada
+        self.assertIn("$scan.resultado -ne 'REPARAVEL'", text)  # só repara se a verificação indicou dano
+        self.assertIn("if ($SomenteLeitura) { $sfc.resultado = 'SOMENTE_LEITURA' }", text)
+
+    def test_measurement_is_read_only(self):
+        text = strip_code(open(os.path.join(WO, "Measure-AGVexaPerformance.ps1"), encoding="utf-8-sig").read())
+        for pat in (r"Set-ItemProperty", r"New-ItemProperty", r"Set-AGVexa", r"Invoke-AGVexaAdjustment",
+                    r"Stop-Process", r"Set-Service", r"powercfg"):
+            self.assertIsNone(re.search(pat, text), pat)
 
     def test_version_matches_project(self):
         version = open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
@@ -237,6 +257,16 @@ class PowerShellStaticTests(unittest.TestCase):
         self.assertIn(b"\r\n", raw)
         self.assertIn(b"AGVexa\\Verificar-Copia.ps1", raw)
         self.assertIn(b"-ExecutionPolicy Bypass", raw)
+
+    def test_optimizer_launcher(self):
+        raw = open(os.path.join(ROOT, "media-layout", "ABRIR-OPTIMIZER.cmd"), "rb").read()
+        self.assertIn(b"\r\n", raw)
+        text = raw.decode("ascii")   # cmd.exe lê na página de código do console: só ASCII
+        self.assertIn('-ExecutionPolicy Bypass -File ".\\AGVexa-Optimizer.ps1"', text)
+        self.assertIn('cd /d "%~dp0AGVexa\\windows-optimizer"', text)
+        self.assertIn("-Verb RunAs", text)
+        self.assertIn("--elevado", text)        # evita pedir elevação em laço
+        self.assertNotIn("Set-ExecutionPolicy", text)
 
     def test_strip_code_helper(self):
         self.assertEqual(strip_code("a # {\n'{'\"$(x)}\"<# ( #>"), "a \n''''")

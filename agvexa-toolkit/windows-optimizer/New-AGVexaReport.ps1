@@ -5,7 +5,9 @@
 
 .DESCRIPTION
     Monta o relatório a partir dos arquivos da sessão (diagnostico.json,
-    plano.json, execucao.json). Tudo é local: nada é enviado para a internet.
+    plano.json, execucao.json), da última verificação de saúde do sistema
+    (saude.json) e das medições de desempenho antes/depois (pasta medicoes).
+    Tudo é local: nada é enviado para a internet.
     O relatório não inclui nome de usuário, nome do computador, número de
     série nem chave do produto, a menos que o diagnóstico tenha sido feito
     com -IncluirIdentificadores (autorização do cliente).
@@ -102,6 +104,78 @@ if ($diag) {
         Add-Row 'Inicialização' $it.Nome ('{0} - {1} ({2})' -f $it.Categoria, $it.Estado, $it.Escopo)
     }
 }
+# ---------------------------------------------------------------- diagnóstico ampliado
+function Test-AGVexaUsable($Value) { ($null -ne $Value) -and -not (Get-AGVexaField $Value 'Indisponivel' $false) }
+
+if ($diag) {
+    $sd = Get-AGVexaField $diag 'saudeDisco'
+    if ($sd -is [string]) { Add-Row 'Saúde do disco' 'Leitura' $sd 'info' }
+    elseif (Test-AGVexaUsable $sd) {
+        foreach ($d in @(Get-AGVexaField $sd 'discos' @()) | Where-Object { $null -ne $_ }) {
+            $parts = @()
+            $t = Get-AGVexaField $d 'temperaturaC'
+            if ($t) { $parts += ('{0} °C' -f $t) }
+            $w = Get-AGVexaField $d 'desgastePct'
+            if ($null -ne $w) { $parts += ('desgaste {0}%' -f $w) }
+            $hrs = Get-AGVexaField $d 'horasLigado'
+            if ($hrs) { $parts += ('{0} h ligado' -f $hrs) }
+            $err = [int](Get-AGVexaField $d 'errosLeitura' 0) + [int](Get-AGVexaField $d 'errosEscrita' 0)
+            $parts += ('{0} erro(s) não corrigido(s)' -f $err)
+            $hot = ($null -ne $t) -and ([int]$t -ge 60)
+            $worn = ($null -ne $w) -and ([int]$w -ge 80)
+            Add-Row 'Saúde do disco' ([string](Get-AGVexaField $d 'modelo' 'Disco')) ($parts -join ' | ') $(if ($err -gt 0 -or $hot -or $worn) { 'alerta' } else { '' })
+        }
+        $fp = Get-AGVexaField $sd 'falhaPrevista' 0
+        if ($fp -isnot [string] -and [int]$fp -gt 0) {
+            Add-Row 'Saúde do disco' 'Aviso do SMART' ('{0} disco(s) com falha prevista: fazer backup imediatamente' -f $fp) 'alerta'
+        }
+    }
+
+    $bt = Get-AGVexaField $diag 'bateria'
+    if ((Test-AGVexaUsable $bt) -and (Get-AGVexaField $bt 'presente' $false)) {
+        $sp = Get-AGVexaField $bt 'saudePct'
+        $txt = if ($sp -is [string]) { $sp } elseif ($null -ne $sp) { '{0}% da capacidade original' -f $sp } else { 'não informada pelo equipamento' }
+        $weak = ($sp -isnot [string]) -and ($null -ne $sp) -and ([int]$sp -lt 60)
+        Add-Row 'Bateria' 'Saúde' $txt $(if ($weak) { 'alerta' } else { '' })
+        $cy = Get-AGVexaField $bt 'ciclos'
+        if ($cy) { Add-Row 'Bateria' 'Ciclos de carga' $cy }
+    }
+
+    $mm = Get-AGVexaField $diag 'memoria'
+    if (Test-AGVexaUsable $mm) {
+        Add-Row 'Memória' 'Slots' ('{0} de {1} em uso' -f (Get-AGVexaField $mm 'slotsUsados' '?'), (Get-AGVexaField $mm 'slotsTotal' '?'))
+        foreach ($pm in @(Get-AGVexaField $mm 'pentes' @()) | Where-Object { $null -ne $_ }) {
+            Add-Row 'Memória' ([string](Get-AGVexaField $pm 'slot' 'Pente')) ('{0} GB - {1} MHz - {2} {3}' -f (Get-AGVexaField $pm 'capacidadeGB' '?'),
+                (Get-AGVexaField $pm 'velocidadeMHz' '?'), (Get-AGVexaField $pm 'fabricante' ''), (Get-AGVexaField $pm 'modelo' ''))
+        }
+    }
+
+    $ev = Get-AGVexaField $diag 'eventos'
+    if (Test-AGVexaUsable $ev) {
+        foreach ($k in 'desligamentoInesperado', 'telaAzul', 'erroDisco', 'erroHardware') {
+            $g = Get-AGVexaField $ev $k
+            if ($null -eq $g) { continue }
+            $q = [int](Get-AGVexaField $g 'quantidade' 0)
+            $txt = if ($q) { '{0} (último em {1})' -f $q, (Get-AGVexaField $g 'ultimo' '?') } else { 'nenhum' }
+            Add-Row 'Eventos dos últimos 30 dias' (Get-AGVexaField $g 'titulo' $k) $txt $(if ($q) { 'alerta' } else { '' })
+        }
+    }
+
+    $dv = Get-AGVexaField $diag 'dispositivos'
+    if (Test-AGVexaUsable $dv) {
+        $bad = @(@(Get-AGVexaField $dv 'comProblema' @()) | Where-Object { $null -ne $_ })
+        if (-not $bad.Count) { Add-Row 'Dispositivos' 'Gerenciador de Dispositivos' 'nenhum dispositivo com problema' }
+        foreach ($x in $bad) { Add-Row 'Dispositivos' ([string](Get-AGVexaField $x 'nome' '?')) (Get-AGVexaField $x 'problema' '?') 'alerta' }
+    }
+
+    $up = Get-AGVexaField $diag 'atualizacoes'
+    if (Test-AGVexaUsable $up) {
+        $dias = Get-AGVexaField $up 'diasDesdeUltima'
+        $txt = if ($null -ne $dias) { 'última em {0} (há {1} dias)' -f (Get-AGVexaField $up 'ultimaInstalada' '?'), $dias } else { 'nenhuma encontrada' }
+        Add-Row 'Atualizações do Windows' 'Última atualização instalada' $txt $(if ($null -eq $dias -or [int]$dias -gt 45) { 'alerta' } else { '' })
+    }
+}
+
 if ($plan) {
     foreach ($p in @($plan.itens)) {
         $lvl = switch ($p.status) { 'ERRO' { 'alerta' } 'RECOMENDACAO' { 'info' } default { '' } }
@@ -118,6 +192,47 @@ if ($exec) {
     }
     $applied = @(@($exec.resultados) | Where-Object { $null -ne $_ -and $_.resultado -eq 'APLICADO_E_VERIFICADO' }).Count
     if ($applied) { Add-Row 'Execução' 'Como desfazer' (".\Restore-AGVexaSettings.ps1 -Sessao '{0}'" -f (Split-Path -Leaf $path)) }
+}
+
+# ---------------------------------------------------------------- saúde do sistema (sessão atual ou a mais recente)
+$dataRoot = Split-Path -Parent (Split-Path -Parent $path)
+$health = Read-Optional 'saude.json'
+if (-not $health) {
+    foreach ($other in @(Get-AGVexaSessions -Root $dataRoot)) {
+        $f = Join-Path $other.FullName 'saude.json'
+        if (Test-Path -LiteralPath $f) { $health = Read-AGVexaJson -Path $f; break }
+    }
+}
+if ($health -and -not (Get-AGVexaField $health 'simulacao' $false)) {
+    Add-Row 'Saúde do sistema' 'Executada em' (Get-AGVexaField $health 'executadoEm' '?')
+    foreach ($it in @(Get-AGVexaField $health 'itens' @()) | Where-Object { $null -ne $_ }) {
+        $res = [string](Get-AGVexaField $it 'resultado' '?')
+        $lvl = ''
+        if ($res -in 'PROBLEMAS_ENCONTRADOS', 'NAO_REPARADO', 'NAO_REPARAVEL', 'FALHOU', 'VER_LOG', 'NAO_CONCLUIDO') { $lvl = 'alerta' }
+        elseif ($res -in 'REPARADO', 'PROBLEMAS_CORRIGIDOS', 'REPARAVEL') { $lvl = 'info' }
+        Add-Row 'Saúde do sistema' (Get-AGVexaField $it 'etapa' '?') (Get-AGVexaHealthResultText -Result $res) $lvl
+    }
+}
+
+# ---------------------------------------------------------------- desempenho antes x depois
+$meas = Get-AGVexaLatestMeasurements -Folder (Get-AGVexaMeasurementRoot -Root $dataRoot)
+if ($meas.antes) {
+    $perfSec = 'Desempenho (antes x depois)'
+    if ($meas.depois) {
+        Add-Row $perfSec 'Medições' ('antes em {0}; depois em {1}' -f (Get-AGVexaField $meas.antes 'medidoEm' '?'), (Get-AGVexaField $meas.depois 'medidoEm' '?'))
+        foreach ($c in Compare-AGVexaMeasurement -Antes $meas.antes -Depois $meas.depois) {
+            $a = if ($null -ne $c.Antes) { $c.Antes } else { 'não medido' }
+            $d = if ($null -ne $c.Depois) { $c.Depois } else { 'não medido' }
+            $diff = if ($null -ne $c.Diferenca) { ' ({0:+0.0;-0.0;0})' -f $c.Diferenca } else { '' }
+            Add-Row $perfSec $c.Rotulo ('antes {0} / depois {1}{2}' -f $a, $d, $diff)
+        }
+    } else {
+        Add-Row $perfSec 'Medição antes' ('em {0}; falta a medição "depois"' -f (Get-AGVexaField $meas.antes 'medidoEm' '?')) 'info'
+        foreach ($c in Compare-AGVexaMeasurement -Antes $meas.antes -Depois $meas.antes) {
+            if ($null -ne $c.Antes) { Add-Row $perfSec $c.Rotulo $c.Antes }
+        }
+    }
+    Add-Row $perfSec 'Observação' 'Medições em repouso; variam com atualizações e programas abertos. Não são promessa de desempenho.' 'info'
 }
 
 $sid = Split-Path -Leaf $path

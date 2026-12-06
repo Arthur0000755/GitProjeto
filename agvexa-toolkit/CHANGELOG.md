@@ -4,6 +4,22 @@ Formato baseado em "Keep a Changelog". Versões seguem SemVer.
 
 ## [Não lançado]
 
+### Adicionado
+- Windows Optimizer — **diagnóstico ampliado** (somente leitura): saúde do disco (temperatura,
+  desgaste, horas ligado, erros, aviso de falha do SMART), bateria (capacidade atual × original,
+  ciclos), memória por slot, eventos dos últimos 30 dias (desligamentos inesperados, telas azuis,
+  erros de disco e de hardware), dispositivos com problema e última atualização instalada.
+- Windows Optimizer — **saúde do sistema guiada** (`Invoke-AGVexaHealthCheck.ps1`, menu 8):
+  `chkdsk /scan` (sem reparo), DISM ScanHealth, DISM RestoreHealth (só com dano reparável e a
+  palavra REPARAR) e `sfc /scannow`, cada um com confirmação, log completo e resultado
+  interpretado; resultado não reconhecido vira VER_LOG, nunca sucesso. `-SomenteLeitura` e `-WhatIf`.
+- Windows Optimizer — **medição de desempenho antes/depois** (`Measure-AGVexaPerformance.ps1`,
+  menu 9): tempo de inicialização registrado pelo Windows, CPU/memória em repouso, processos e
+  programas na inicialização, com comparação na tela e no relatório.
+- Relatório técnico com as novas seções; menu passa a ter 8 (saúde), 9 (medição) e 0 (sair).
+- `ABRIR-OPTIMIZER.cmd` na raiz da mídia: duplo clique pede permissão de administrador e abre o
+  Windows Optimizer (Bypass só naquela janela; se a permissão for negada, abre sem ela).
+
 ## [0.1.0] — 2026-11-29 — homologada
 
 Primeira versão homologada em equipamento real: boot aprovado em BIOS legado (notebook

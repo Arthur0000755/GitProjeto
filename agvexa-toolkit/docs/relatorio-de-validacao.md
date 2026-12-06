@@ -14,7 +14,7 @@ Resultado: **22 verificações passaram, 0 falharam, 2 puladas.**
 | `bash -n` em todos os `.sh` (8 arquivos) | Testado e aprovado | |
 | shellcheck | **Não testado** | ferramenta não instalada |
 | `--help` e rejeição de opção inválida (código 64) em 6 scripts | Testado e aprovado | |
-| Testes unitários Python: **96 testes** | Testado e aprovado | detalhes abaixo |
+| Testes unitários Python: **98 testes** | Testado e aprovado | detalhes abaixo |
 | `validate-config.sh` do projeto | Testado e aprovado | 0 erros; 1 aviso esperado (manifesto real ainda não criado) |
 | Sintaxe PowerShell com `pwsh` | **Não testado** | pwsh não instalado; coberto parcialmente pela análise estática |
 
@@ -26,7 +26,7 @@ Testes unitários:
 | `test_theme.py` | 24 | os dois temas válidos e com versão; analisador de `theme.txt`; erros de chaves, propriedades, cores, imagens; PNG entrelaçado/16 bits/paleta/inválido recusados; ícones de todas as classes; menu F6 válido, comandos de boot proibidos, chaves desbalanceadas |
 | `test_isos_and_staging.py` | 25 | status VERIFICADA/DIVERGENTE/NAO_VERIFICADA/TIPO_INVALIDO/AUSENTE/TAMANHO_DIVERGENTE/DESABILITADA/NAO_CATALOGADA; checksums oficiais GNU e BSD; detecção MBR/GPT; cache; staging só com verificadas; `[NÃO VERIFICADA]`; DIVERGENTE nunca entra; layout; SHA256SUMS; links; pastas de apoio e extras/; recusa de CLIENTES; `--dry-run`; recusas (fora de `build/`, `/dev`, link simbólico, diretório não marcado) |
 | `test_security.py` | 7 | varredura de comandos destrutivos (shell, Python, PowerShell), catálogo do Optimizer, autoteste do próprio scanner, ausência de arquivos grandes/ISOs, `.gitignore` |
-| `test_powershell_static.py` | 16 | BOM UTF‑8, nomes de função × aliases padrão, `$PSScriptRoot` fora de `param()`, `-Include` com `-LiteralPath`, cabeçalhos/ajuda, verificador da cópia (`Verificar-Copia.ps1`), WhatIf, blocos balanceados, ausência de sintaxe exclusiva do PS7, padrão "somente análise", ordem dos 12 passos, opções do menu, versão, catálogo |
+| `test_powershell_static.py` | 18 | BOM UTF‑8, saúde do sistema protegida (chkdsk só com /scan, confirmação, REPARAR), medição somente leitura, nomes de função × aliases padrão, `$PSScriptRoot` fora de `param()`, `-Include` com `-LiteralPath`, cabeçalhos/ajuda, verificador da cópia (`Verificar-Copia.ps1`), WhatIf, blocos balanceados, ausência de sintaxe exclusiva do PS7, padrão "somente análise", ordem dos 12 passos, opções do menu, versão, catálogo |
 
 ## 2. Ensaios manuais (linha de comando)
 
@@ -69,6 +69,7 @@ validador passa a recusar decimais (antes os aceitava).
 |---|---|
 | Análise estática no Linux | Testado e aprovado |
 | Autoteste `Invoke-AGVexaSelfTest.ps1` como administrador — 2026-10-23, Windows 10 build 17763 (Enterprise LTSC), PowerShell 5.1.17763 | 1ª execução: 36 passou, 8 falhou, 1 pulado (causas abaixo). **Reexecução após correções (2026-10-23): Testado e aprovado — 38 passou, 0 falhou, 1 pulado** (`-CicloReal`, só em VM). **Após a correção do `-WhatIf` (PR #6): 39 passou, 0 falhou, 1 pulado** |
+| Diagnóstico ampliado, saúde do sistema (chkdsk/DISM/SFC) e medição antes/depois — implementados em 2026-12-04 | Autoteste como administrador — 2026-12-06, mesma estação (Windows 10 LTSC): **Testado e aprovado — 58 passou, 0 falhou, 1 pulado** (funções puras, diagnóstico ampliado, medição de 5 s, relatório com as novas seções, saúde do sistema em simulação). Execução real pelo menu (W‑14 a W‑17): **pendente** |
 | Autoteste como usuário comum — 2026-10-23, mesma estação | **Testado e aprovado** — 38 passou, 0 falhou, 1 pulado; ajustes que exigem admin corretamente ignorados |
 | Execução completa em Windows 10/11 (análise, simulação, WhatIf, reversão, repetição, erros, relatórios) | **Não testado** — plano W‑1 a W‑13 em `windows-optimizer.md` |
 

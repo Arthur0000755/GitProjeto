@@ -14,11 +14,11 @@
     O parâmetro -ExecutionPolicy Bypass vale apenas para este processo.
 
 .PARAMETER Opcao
-    Executa diretamente uma opção do menu (1 a 7) e sai. Útil em testes.
+    Executa diretamente uma opção do menu (1 a 9) e sai. Útil em testes.
 #>
 [CmdletBinding()]
 param(
-    [ValidateRange(1, 8)][int]$Opcao
+    [ValidateRange(0, 9)][int]$Opcao
 )
 
 Set-StrictMode -Version 2.0
@@ -41,7 +41,9 @@ function Show-Menu {
         @('5', 'Programas de inicialização', 'revisão com o cliente'),
         @('6', 'Relatório técnico', 'HTML local'),
         @('7', 'Desfazer alterações', 'usa o backup da sessão'),
-        @('8', 'Sair', '')
+        @('8', 'Saúde do sistema', 'disco, DISM e SFC com confirmação'),
+        @('9', 'Medir desempenho', 'antes e depois do serviço'),
+        @('0', 'Sair', '')
     )
     foreach ($i in $items) {
         Write-Host ('   {0} ' -f $i[0]) -ForegroundColor Cyan -NoNewline
@@ -50,7 +52,7 @@ function Show-Menu {
     }
     Write-Host ''
     if (-not $admin) {
-        Write-Host '  Dica: sem administrador, itens como BitLocker, Secure Boot e TPM não são lidos.' -ForegroundColor DarkYellow
+        Write-Host '  Dica: sem administrador, BitLocker, Secure Boot, TPM e saúde do disco não são lidos; a opção 8 não funciona.' -ForegroundColor DarkYellow
     }
 }
 
@@ -134,24 +136,36 @@ function Invoke-Option([int]$choice) {
             if (-not $s) { $s = 'ultima' }
             & (Join-Path $PSScriptRoot 'Restore-AGVexaSettings.ps1') -Sessao $s
         }
+        8 {
+            Write-Host '  1 = só verificar (não repara nada)   2 = verificar e reparar, com confirmação em cada etapa'
+            $mode = Read-Host '  Escolha (ENTER = 1)'
+            if ($mode -eq '2') { & (Join-Path $PSScriptRoot 'Invoke-AGVexaHealthCheck.ps1') | Out-Null }
+            else { & (Join-Path $PSScriptRoot 'Invoke-AGVexaHealthCheck.ps1') -SomenteLeitura | Out-Null }
+        }
+        9 {
+            Write-Host '  Meça ANTES do serviço e DEPOIS (após reiniciar e esperar 5 minutos), com o notebook na tomada.'
+            $when = Read-Host '  Momento: A = antes, D = depois (ENTER = antes)'
+            $momento = if ($when -match '^(d|depois)$') { 'Depois' } else { 'Antes' }
+            & (Join-Path $PSScriptRoot 'Measure-AGVexaPerformance.ps1') -Momento $momento | Out-Null
+        }
     }
 }
 
-if ($Opcao) {
-    if ($Opcao -ne 8) { Invoke-Option $Opcao }
+if ($PSBoundParameters.ContainsKey('Opcao')) {
+    if ($Opcao -ne 0) { Invoke-Option $Opcao }
     return
 }
 
 while ($true) {
     Show-Menu
-    $raw = Read-Host '  Escolha uma opção [1-8]'
-    $choice = 0
-    if (-not [int]::TryParse($raw, [ref]$choice) -or $choice -lt 1 -or $choice -gt 8) {
+    $raw = Read-Host '  Escolha uma opção [0-9]'
+    $choice = -1
+    if (-not [int]::TryParse($raw, [ref]$choice) -or $choice -lt 0 -or $choice -gt 9) {
         Write-AGVexaStatus -Level 'AVISO' -Message 'Opção inválida.'
         Start-Sleep -Seconds 1
         continue
     }
-    if ($choice -eq 8) { break }
+    if ($choice -eq 0) { break }
     try { Invoke-Option $choice }
     catch { Write-AGVexaStatus -Level 'ERRO' -Message $_.Exception.Message }
     Wait-Key
